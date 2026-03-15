@@ -1,5 +1,5 @@
-__authors__ = 'TO_BE_FILLED'
-__group__ = 'TO_BE_FILLED'
+__authors__ = '1747437, 1747026, 1744801'
+__group__ = '85'
 
 import numpy as np
 import math
@@ -26,6 +26,7 @@ class KNN:
         ##  AND CHANGE FOR YOUR OWN CODE
         #######################################################
         self.train_data = np.random.randint(8, size=[10, 4800])
+
 
     def get_k_neighbours(self, test_data, k):
         """
