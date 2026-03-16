@@ -42,8 +42,21 @@ class KNN:
         ##  YOU MUST REMOVE THE REST OF THE CODE OF THIS FUNCTION
         ##  AND CHANGE FOR YOUR OWN CODE
         #######################################################
-        self.neighbors = np.random.randint(k, size=[test_data.shape[0], k])
 
+        # 1- Canvia les dimensions de les imatges de la mateixa manera que ho hem fet amb el conjunt d’entrenament. (test_data)
+        test_data = test_data.astype(float)
+        N = test_data.shape[0] 
+        test_data = test_data.reshape(N, -1) 
+
+        # 2- Calcula la distància entre les mostres del test_data i les del train_data.
+        # cdist(punts_src, punts_dst, metric='euclidean')
+        distancies = cdist(test_data, self.train_data, metric='euclidean')
+        L = np.argsort(distancies, axis=1)[:, :k] # ordena les distancies i guarda els índexs dels 'k' elements més propers al test_data
+
+        # 3- Guarda a la variable de classe self.neighbors les K etiquetes de les imatges més pròximes per a cada mostra del test.
+        self.neighbours = self.labels[L] # guarda les etiquetes (labels) del train_data veí del test_data
+
+       
     def get_class(self):
         """
         Get the class by maximum voting
@@ -55,6 +68,7 @@ class KNN:
         ##  AND CHANGE FOR YOUR OWN CODE
         #######################################################
         return np.random.randint(10, size=self.neighbors.size), np.random.random(self.neighbors.size)
+
 
     def predict(self, test_data, k):
         """
