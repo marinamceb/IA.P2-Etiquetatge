@@ -21,11 +21,13 @@ class KNN:
         :param train_data: PxMxNx3 matrix corresponding to P color images
         :return: assigns the train set to the matrix self.train_data shaped as PxD (P points in a D dimensional space)
         """
-        #######################################################
-        ##  YOU MUST REMOVE THE REST OF THE CODE OF THIS FUNCTION
-        ##  AND CHANGE FOR YOUR OWN CODE
-        #######################################################
-        self.train_data = np.random.randint(8, size=[10, 4800])
+
+        train_data = train_data.astype(float) # Pasa los datos de las imagenes a float, por si no lo están
+        P = train_data.shape[0] # Mira cuántas imagenes hay en el train_data (mira la primera dimensión, que en PxMxNx3 es P)
+        self.train_data = train_data.reshape(P, -1) # Hace que la PxMxNx3 sea una PxD (una fila por imagen, 3 elementos de cada fila por píxel (R,G,B))
+
+        # Ejemplo del resultado: 
+        # train_data[0] = [(R,G,B), (R,G,B), ... , (R,G,B)] --> Cada (R,G,B) representa cada uno de los 4800 píxeles de la imagen [0]. 
 
 
     def get_k_neighbours(self, test_data, k):
