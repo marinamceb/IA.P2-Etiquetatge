@@ -1,4 +1,4 @@
-__authors__ = '1747437, 1747026, 1744801'
+__authors__ = ['1747437', '1747026', '1744801']
 __group__ = '85'
 
 import numpy as np
@@ -38,11 +38,6 @@ class KNN:
         :return: the matrix self.neighbors is created (NxK)
                  the ij-th entry is the j-th nearest train point to the i-th test point
         """
-        #######################################################
-        ##  YOU MUST REMOVE THE REST OF THE CODE OF THIS FUNCTION
-        ##  AND CHANGE FOR YOUR OWN CODE
-        #######################################################
-
         # 1- Canvia les dimensions de les imatges de la mateixa manera que ho hem fet amb el conjunt d’entrenament. (test_data)
         test_data = test_data.astype(float)
         N = test_data.shape[0] 
@@ -54,7 +49,7 @@ class KNN:
         L = np.argsort(distancies, axis=1)[:, :k] # ordena les distancies i guarda els índexs dels 'k' elements més propers al test_data
 
         # 3- Guarda a la variable de classe self.neighbors les K etiquetes de les imatges més pròximes per a cada mostra del test.
-        self.neighbours = self.labels[L] # guarda les etiquetes (labels) del train_data veí del test_data
+        self.neighbors = self.labels[L] # guarda les etiquetes (labels) del train_data veí del test_data
 
        
     def get_class(self):
@@ -63,13 +58,17 @@ class KNN:
         :return: 1 array of Nx1 elements. For each of the rows in self.neighbors gets the most voted value
                 (i.e. the class at which that row belongs)
         """
-        #######################################################
-        ##  YOU MUST REMOVE THE REST OF THE CODE OF THIS FUNCTION
-        ##  AND CHANGE FOR YOUR OWN CODE
-        #######################################################
-        return np.random.randint(10, size=self.neighbors.size), np.random.random(self.neighbors.size)
+        
+        class_labels = [] # inicialitza l'array
+        num_imatges = self.neighbors.shape[0]
 
-
+        for i in range(num_imatges): # per cada fila de la matriu
+            etiquetes, freq = np.unique(self.neighbors[i], return_counts=True) # selecciona cada etiqueta i quants cops surt als veïns de cada imatge
+            class_labels.append(etiquetes[np.argmax(freq)]) # selecciona la etiqueta amb major freqüència i ho guarda a class_labels 
+        
+        return np.array(class_labels)
+        
+       
     def predict(self, test_data, k):
         """
         predicts the class at which each element in test_data belongs to
