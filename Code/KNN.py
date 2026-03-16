@@ -59,14 +59,31 @@ class KNN:
                 (i.e. the class at which that row belongs)
         """
         
-        class_labels = [] # inicialitza l'array
-        num_imatges = self.neighbors.shape[0]
+        #### Esto funciona PEEEEEROOOOO en caso de empate el test lo ordena según cuál está antes en el neighbours, el argmax hace otra cosa asiq cambié eso :))
+        # class_labels = [] # inicialitza l'array
+        # num_imatges = self.neighbors.shape[0]
+
+        # for i in range(num_imatges): # per cada fila de la matriu
+        #     etiquetes, freq = np.unique(self.neighbors[i], return_counts=True) # selecciona cada etiqueta i quants cops surt als veïns de cada imatge
+        #     class_labels.append(etiquetes[np.argmax(freq)]) # selecciona la etiqueta amb major freqüència i ho guarda a class_labels 
+        
+        # return np.array(class_labels)
+
+        class_labels = [] # inicialitza la llista
+        num_imatges = self.neighbors.shape[0] 
 
         for i in range(num_imatges): # per cada fila de la matriu
-            etiquetes, freq = np.unique(self.neighbors[i], return_counts=True) # selecciona cada etiqueta i quants cops surt als veïns de cada imatge
-            class_labels.append(etiquetes[np.argmax(freq)]) # selecciona la etiqueta amb major freqüència i ho guarda a class_labels 
+            etiquetes = self.neighbors[i] 
+            freq = {}
+            for etiqueta in etiquetes: # fa un diccionari amb cada etiqueta del veí de la respectiva imatge i la seva freq {etiqueta:freq}
+                if etiqueta not in freq:
+                    freq[etiqueta] = 1
+                else:
+                    freq[etiqueta] += 1
+            classes = [etiqueta for etiqueta in etiquetes if freq[etiqueta] == max(freq.values())] # agafa les possibles classes (la que més es repeteix, o LES que més es repeteixen en cas d'empat)
+            class_labels.append(classes[0]) # selecciona la etiqueta amb major freqüència i ho guarda a class_labels 
         
-        return np.array(class_labels)
+        return np.array(class_labels) 
         
        
     def predict(self, test_data, k):
