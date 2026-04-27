@@ -30,11 +30,12 @@ class KMeans:
                     if matrix has more than 2 dimensions, the dimensionality of the sample space is the length of
                     the last dimension
         """
-        #######################################################
-        ##  YOU MUST REMOVE THE REST OF THE CODE OF THIS FUNCTION
-        ##  AND CHANGE FOR YOUR OWN CODE
-        #######################################################
-        self.X = np.random.rand(100, 5)
+        X_float = np.array(X,dtype = float)
+        
+        if X_float.ndim == 3:
+            F, C, D = X_float.shape
+            
+        self.X = X_float.reshape(F*C, D)
 
     def _init_options(self, options=None):
         """
