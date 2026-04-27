@@ -101,11 +101,18 @@ class KMeans:
         """
         Calculates coordinates of centroids based on the coordinates of all the points assigned to the centroid
         """
-        #######################################################
-        ##  YOU MUST REMOVE THE REST OF THE CODE OF THIS FUNCTION
-        ##  AND CHANGE FOR YOUR OWN CODE
-        #######################################################
-        pass
+        self.old_centroids = self.centroids.copy()
+        K = self.K
+        D = self.X.shape[1]
+        new_cen = np.zeros((K,D))
+        for k in range(K):
+            pts_k = self.X[self.labels == k]
+            
+            if len(pts_k) > 0:
+                new_cen[k] = np.mean(pts_k, axis= 0)
+            else:
+                new_cen[k] = self.old_centroids[k]
+        self.centroids = new_cen
 
     def converges(self):
         """
