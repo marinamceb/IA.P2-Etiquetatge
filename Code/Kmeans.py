@@ -216,9 +216,9 @@ def get_colors(centroids):
     Returns:
         labels: list of K labels corresponding to one of the 11 basic colors
     """
-
-    #########################################################
-    ##  YOU MUST REMOVE THE REST OF THE CODE OF THIS FUNCTION
-    ##  AND CHANGE FOR YOUR OWN CODE
-    #########################################################
-    return list(utils.colors)
+    prob = utils.get_color_prob(centroids)
+    colors_cen = np.argmax(prob,axis=1)
+    pi = []
+    for col in colors_cen:
+      pi.append(utils.colors[col])  
+    return pi
