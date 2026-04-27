@@ -55,6 +55,7 @@ class KMeans:
             options['max_iter'] = np.inf
         if 'fitting' not in options:
             options['fitting'] = 'WCD'  # within class distance.
+            
 
         # If your methods need any other parameter you can add it to the options dictionary
         self.options = options
@@ -118,11 +119,12 @@ class KMeans:
         """
         Checks if there is a difference between current and old centroids
         """
-        #######################################################
-        ##  YOU MUST REMOVE THE REST OF THE CODE OF THIS FUNCTION
-        ##  AND CHANGE FOR YOUR OWN CODE
-        #######################################################
-        return True
+        if self.old_centroids is None:
+            return False
+        dist_mov = np.linalg.norm(self.centroids - self.old_centroids)
+        if dist_mov <= self.options['tolerance']:
+            return True
+        return False
 
     def fit(self):
         """
