@@ -130,12 +130,20 @@ class KMeans:
         """
         Runs K-Means algorithm until it converges or until the number of iterations is smaller
         than the maximum number of iterations.
+        
+        fit: Funció que executa l’algorisme K-Means i itera sobre els passos vists a la figura 2, que
+són:
+1. Per a cada punt de la imatge, troba quin és el centroide més proper.
+2. Calcula nous centroides utilitzant la funció get_centroids
+3. Augmenta en 1 el nombre d’iteracions
+4. Comprova si convergeix, en cas de no fer-ho torna al primer pas.
+
         """
-        #######################################################
-        ##  YOU MUST REMOVE THE REST OF THE CODE OF THIS FUNCTION
-        ##  AND CHANGE FOR YOUR OWN CODE
-        #######################################################
-        pass
+        self._init_centroids()
+        while not self.converges() and self.num_iter < self.options['max_iter']:
+            self.get_labels()
+            self.get_centroids()
+            self.num_iter += 1
 
     def withinClassDistance(self):
         """
