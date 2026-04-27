@@ -67,17 +67,28 @@ class KMeans:
         """
         Initialization of centroids
         """
+        N, D = self.X.shape
+        K = self.K
+        self.old_centroids = np.zeros((K,D))
+        
+        method = self.options['km_init'].lower()
+        
+        if method == 'first':
+            un_po = []
+            for punt in self.X:
+                if not any(np.array_equal(punt,up) for up in un_po): #no esta a la array el punt l'afegeix
+                    un_po.append(punt)
+                if len(un_po) == K: #quan els tenim tots finitto
+                    break
+            self.centroids = np.array(un_po, dtype = float)
+        if method == 'random':
+            indices = np.random.choice(N,K, replace = False)
+            self.centroids = self.X[indices].copy().astype(float)
+        if method == 'custom':
+            min_val = np.min(self.X, axis=0)
+            max_val = np.max(self.X, axis=0)
+            self.centroids = np.linspace(min_val, max_val, K).astype(float)
 
-        #######################################################
-        ##  YOU MUST REMOVE THE REST OF THE CODE OF THIS FUNCTION
-        ##  AND CHANGE FOR YOUR OWN CODE
-        #######################################################
-        if self.options['km_init'].lower() == 'first':
-            self.centroids = np.random.rand(self.K, self.X.shape[1])
-            self.old_centroids = np.random.rand(self.K, self.X.shape[1])
-        else:
-            self.centroids = np.random.rand(self.K, self.X.shape[1])
-            self.old_centroids = np.random.rand(self.K, self.X.shape[1])
 
     def get_labels(self):
         """
