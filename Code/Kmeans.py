@@ -157,12 +157,39 @@ són:
     def find_bestK(self, max_K):
         """
          sets the best k analysing the results up to 'max_K' clusters
+         
+         Funció que pertany a la classe KMeans i pren com a entrada un número, max_K,
+que indica la màxima K que s’analitzarà. Executa l’algorisme K-Means per a cada K
+des de 2 fins a max_K sobre les dades en les quals s’ha inicialitzat l’objecte KMeans.
+Per a cada K calcula el valor de WCD que haurà d’anar decreixent a mesura que K
+augmenta. Aleshores calcularem el percentatge de decrement de WCD per a cada K,
+de la següent manera:
+%DECk = 100
+W CDk
+W CDk−1
+(2)
+On W CDk és la WCD sobre el resultat del K-Means amb nombre de classes K. Ens
+quedarem amb la K que passi d’un decrement alt a un decrement estabilitzat. Per
+tant, en el moment que 100− %DECk+1 sigui més petit que un llindar (per exemple el
+20%) aleshores agafarem aquesta K com a K ideal i s’actualitzarà al camp K. En cas de
+no trobar-ne cap hi posarà max_K. Podeu ajustar millor aquest llindar de forma global.
         """
-        #######################################################
-        ##  YOU MUST REMOVE THE REST OF THE CODE OF THIS FUNCTION
-        ##  AND CHANGE FOR YOUR OWN CODE
-        #######################################################
-        pass
+        i = 2
+        wcd_val = []
+        for k in range(1, max_K + 1):
+            self.K = k
+            self.num_iter = 0
+            self.fit()
+            wcd_val.append(self.withinClassDistance())
+        llindar = 20
+        best = max_K
+        for i in range(1,len(wcd_val)):
+            dec = 100 * (wcd_val[i] / wcd_val[i-1])
+            if (100 - dec) < llindar:
+                best = i
+                break
+        self.K = best
+        return self.K
 
 
 def distance(X, C):
