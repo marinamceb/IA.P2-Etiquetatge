@@ -149,12 +149,10 @@ són:
         """
          returns the within class distance of the current clustering
         """
-
-        #######################################################
-        ##  YOU MUST REMOVE THE REST OF THE CODE OF THIS FUNCTION
-        ##  AND CHANGE FOR YOUR OWN CODE
-        #######################################################
-        pass
+        centr = self.centroids[self.labels]
+        dist = self.X - centr
+        quadr = np.sum(dist**2,axis=1)
+        self.options['WCD'] = np.mean(quadr)
 
     def find_bestK(self, max_K):
         """
