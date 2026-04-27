@@ -1,9 +1,9 @@
-__authors__ = 'TO_BE_FILLED'
-__group__ = 'TO_BE_FILLED'
+__group__ = '85'
+__authors__ = ['1747437', '1747026', '1744801']
 
 import numpy as np
 import utils
-
+from scipy.spatial.distance import cdist
 
 class KMeans:
 
@@ -153,11 +153,7 @@ def distance(X, C):
         i-th point of the first set an the j-th point of the second set
     """
 
-    #########################################################
-    ##  YOU MUST REMOVE THE REST OF THE CODE OF THIS FUNCTION
-    ##  AND CHANGE FOR YOUR OWN CODE
-    #########################################################
-    return np.random.rand(X.shape[0], C.shape[0])
+    return cdist(X, C, metric = 'euclidean')
 
 
 def get_colors(centroids):
