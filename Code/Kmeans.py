@@ -153,6 +153,7 @@ són:
         dist = self.X - centr
         quadr = np.sum(dist**2,axis=1)
         self.options['WCD'] = np.mean(quadr)
+        return self.options['WCD']
 
     def find_bestK(self, max_K):
         """
