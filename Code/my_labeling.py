@@ -1,8 +1,8 @@
-__authors__ = 'TO_BE_FILLED'
-__group__ = 'TO_BE_FILLED'
+__group__ = '85'
+__authors__ = ['1747437', '1747026', '1744801']
 
-from utils_data import read_dataset, read_extended_dataset, crop_images
-
+from utils_data import read_dataset, read_extended_dataset, crop_images, visualize_retrieval
+from KNN import *
 
 if __name__ == '__main__':
 
@@ -18,3 +18,29 @@ if __name__ == '__main__':
     cropped_images = crop_images(imgs, upper, lower)
 
     # You can start coding your functions here
+    train_imgs_grayscale, train_class_labels, _, test_imgs_grayscale, test_class_labels, _ = read_dataset(
+        root_folder='./images/', gt_json='./images/gt.json', with_color=False) 
+    read_dataset( root_folder='./images/', gt_json='./images/gt.json', with_color=False)
+    
+    
+    def retrieval_by_colour(images,labels,query,percentatge = None):
+        if type(query) == list:
+            query = query
+        else:
+            query = [query]
+        match = []
+        
+        for i, lab in enumerate(labels):
+            if all(color in lab for color in query):
+                ding = 0
+                
+                if percentatge is not None:
+                    ding = sum(percentatges[i].get(color,0) for color in query)
+                match.append((i,ding))
+        if percentatge is not None:
+            match.sort(key=lambda x: x[1], reverse=True)
+        return [images[ind] for ind, _ in match]
+    
+    
+    
+    
