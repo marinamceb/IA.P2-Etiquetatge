@@ -42,5 +42,18 @@ if __name__ == '__main__':
         return [images[ind] for ind, _ in match]
     
     
-    
-    
+    def retrieval_by_shape(images,labels,query,neighbours_labes = None):
+        match = []
+        
+        for i in range(len(labels)):
+            if labels[i] == query:
+                ding = 0
+                
+                if neighbours_labes is not None:
+                    vecinos = list(neighbours_labes[i])
+                    coincidencia = vecinos.count(query)
+                    ding =(coincidencia/len(vecinos)) * 100
+                match.append((i,ding))
+        if neighbours_labes is not None:
+            match.sort(key=lambda x: x[1], reverse=True)
+        return [images[ind] for ind, _ in match]
