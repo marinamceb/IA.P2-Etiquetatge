@@ -57,3 +57,27 @@ if __name__ == '__main__':
         if neighbours_labes is not None:
             match.sort(key=lambda x: x[1], reverse=True)
         return [images[ind] for ind, _ in match]
+    
+    def retrieval_combined(images,clabels,slabels,cquery,squery,neighbours_labes = None,percentatge = None):
+        combined_results = []
+        if type(cquery) == list:
+            cquery = cquery
+        else:
+            cquery = [cquery]
+
+        for i in range(len(images)):
+            shape_ok = (slabels[i] == squery)
+            color_ok = all(c in clabels[i] for c in cquery)
+        
+            if shape_ok and color_ok:
+                score = 0
+                if neighbours_labes is not None:
+                    score += list(neighbors_labes[i]).count(squery) / len(neighbors_labes[i])
+                if percentatge is not None:
+                    score += sum(percentatge[i].get(c, 0) for c in query_color) / 100
+            
+                combined_results.append((images[i], score))
+            
+        combined_results.sort(key=lambda x: x[1], reverse=True)
+        return [item[0] for item in combined_results]
+    
