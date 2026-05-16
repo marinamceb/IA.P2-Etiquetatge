@@ -3,6 +3,88 @@ __authors__ = ['1747437', '1747026', '1744801']
 
 from utils_data import read_dataset, read_extended_dataset, crop_images, visualize_retrieval
 from KNN import *
+import time
+import matplotlib.pyplot as plt
+def retrieval_by_colour(images,labels,query,percentatge = None):
+    if type(query) == list:
+        query = query
+    else:
+        query = [query]
+    match = []
+    
+    for i, lab in enumerate(labels):
+        if all(color in lab for color in query):
+            ding = 0
+            
+            if percentatge is not None:
+                ding = sum(percentatges[i].get(color,0) for color in query)
+            match.append((i,ding))
+    if percentatge is not None:
+        match.sort(key=lambda x: x[1], reverse=True)
+    return [images[ind] for ind, _ in match]
+   
+    
+def retrieval_by_shape(images,labels,query,neighbours_labes = None):
+    match = []
+        
+    for i in range(len(labels)):
+        if labels[i] == query:
+            ding = 0
+            
+            if neighbours_labes is not None:
+                vecinos = list(neighbours_labes[i])
+                coincidencia = vecinos.count(query)
+                ding =(coincidencia/len(vecinos)) * 100
+            match.append((i,ding))
+    if neighbours_labes is not None:
+        match.sort(key=lambda x: x[1], reverse=True)
+    return [images[ind] for ind, _ in match]
+
+def retrieval_combined(images,clabels,slabels,cquery,squery,neighbours_labes = None,percentatge = None):
+    combined_results = []
+    if type(cquery) == list:
+        cquery = cquery
+    else:
+        cquery = [cquery]
+
+    for i in range(len(images)):
+        shape_ok = (slabels[i] == squery)
+        color_ok = all(c in clabels[i] for c in cquery)
+        
+        if shape_ok and color_ok:
+            score = 0
+            if neighbours_labes is not None:
+                score += list(neighbors_labes[i]).count(squery) / len(neighbors_labes[i])
+            if percentatge is not None:
+                score += sum(percentatge[i].get(c, 0) for c in query_color) / 100
+            
+            combined_results.append((images[i], score))
+            
+    combined_results.sort(key=lambda x: x[1], reverse=True)
+    return [item[0] for item in combined_results]
+
+def get_shape_accuracy(knn_labels, gt_labels):
+    coincidencias = sum(1 for pred, gt in zip(knn_labels, gt_labels) if pred == gt)
+    
+    accuracy = (coincidencias / len(gt_labels)) * 100
+    return accuracy
+
+def Get_color_accuracy(predicted_labels, gt_labels):
+    score = 0.0
+    num_images = len(predicted_labels)
+    if num_images == 0:
+        return 0.0
+    for i in range(num_images):
+        pred_set = set(predicted_labels[i])
+        gt_set = set(gt_labels[i])
+        interseccio = pred_set.intersection(gt_set)
+        unio = pred_set.union(gt_set)
+        if len(unio) > 0:
+            index = len(interseccio) / len(unio)
+            score += index
+    accuracy = (score / num_images) * 100
+    return accuracy
+
 
 if __name__ == '__main__':
 
@@ -23,61 +105,5 @@ if __name__ == '__main__':
     read_dataset( root_folder='./images/', gt_json='./images/gt.json', with_color=False)
     
     
-    def retrieval_by_colour(images,labels,query,percentatge = None):
-        if type(query) == list:
-            query = query
-        else:
-            query = [query]
-        match = []
-        
-        for i, lab in enumerate(labels):
-            if all(color in lab for color in query):
-                ding = 0
-                
-                if percentatge is not None:
-                    ding = sum(percentatges[i].get(color,0) for color in query)
-                match.append((i,ding))
-        if percentatge is not None:
-            match.sort(key=lambda x: x[1], reverse=True)
-        return [images[ind] for ind, _ in match]
-    
-    
-    def retrieval_by_shape(images,labels,query,neighbours_labes = None):
-        match = []
-        
-        for i in range(len(labels)):
-            if labels[i] == query:
-                ding = 0
-                
-                if neighbours_labes is not None:
-                    vecinos = list(neighbours_labes[i])
-                    coincidencia = vecinos.count(query)
-                    ding =(coincidencia/len(vecinos)) * 100
-                match.append((i,ding))
-        if neighbours_labes is not None:
-            match.sort(key=lambda x: x[1], reverse=True)
-        return [images[ind] for ind, _ in match]
-    
-    def retrieval_combined(images,clabels,slabels,cquery,squery,neighbours_labes = None,percentatge = None):
-        combined_results = []
-        if type(cquery) == list:
-            cquery = cquery
-        else:
-            cquery = [cquery]
 
-        for i in range(len(images)):
-            shape_ok = (slabels[i] == squery)
-            color_ok = all(c in clabels[i] for c in cquery)
-        
-            if shape_ok and color_ok:
-                score = 0
-                if neighbours_labes is not None:
-                    score += list(neighbors_labes[i]).count(squery) / len(neighbors_labes[i])
-                if percentatge is not None:
-                    score += sum(percentatge[i].get(c, 0) for c in query_color) / 100
-            
-                combined_results.append((images[i], score))
-            
-        combined_results.sort(key=lambda x: x[1], reverse=True)
-        return [item[0] for item in combined_results]
-    
+
