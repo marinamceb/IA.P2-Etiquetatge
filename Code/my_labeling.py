@@ -2,6 +2,7 @@ __group__ = '85'
 __authors__ = ['1747437', '1747026', '1744801']
 
 from utils_data import read_dataset, read_extended_dataset, crop_images, visualize_retrieval
+from Kmeans import *
 from KNN import *
 import time
 import matplotlib.pyplot as plt
@@ -85,6 +86,50 @@ def Get_color_accuracy(predicted_labels, gt_labels):
     accuracy = (score / num_images) * 100
     return accuracy
 
+def Kmean_statistics(km, Kmax):
+    ks = list(range(2, Kmax + 1))
+    
+    wcd_values = []
+    iterations = []
+    execution_times = []
+    
+    for k in ks:
+        km.K = k
+        km.num_iter = 0  
+        
+        start_time = time.time()
+        km.fit()
+        end_time = time.time()
+        
+        wcd_values.append(km.withinClassDistance())
+        iterations.append(km.num_iter)
+        execution_times.append(end_time - start_time)
+        
+    plt.figure(figsize=(18, 5))
+    
+    plt.subplot(1, 3, 1)
+    plt.plot(ks, wcd_values, marker='o', linestyle='-', color='royalblue', linewidth=2)
+    plt.title('Within Class Distance (WCD) vs K', fontsize=12, fontweight='bold')
+    plt.xlabel('Número de Clusters (K)', fontsize=10)
+    plt.ylabel('WCD', fontsize=10)
+    plt.grid(True, linestyle='--', alpha=0.7)
+    
+    plt.subplot(1, 3, 2)
+    plt.plot(ks, iterations, marker='s', linestyle='-', color='forestgreen', linewidth=2)
+    plt.title('Iteraciones hasta Convergencia vs K', fontsize=12, fontweight='bold')
+    plt.xlabel('Número de Clusters (K)', fontsize=10)
+    plt.ylabel('Iteraciones', fontsize=10)
+    plt.grid(True, linestyle='--', alpha=0.7)
+    
+    plt.subplot(1, 3, 3)
+    plt.plot(ks, execution_times, marker='^', linestyle='-', color='crimson', linewidth=2)
+    plt.title('Tiempo de Ejecución vs K', fontsize=12, fontweight='bold')
+    plt.xlabel('Número de Clusters (K)', fontsize=10)
+    plt.ylabel('Tiempo (segundos)', fontsize=10)
+    plt.grid(True, linestyle='--', alpha=0.7)
+    
+    plt.tight_layout()
+    plt.show()
 
 if __name__ == '__main__':
 
@@ -104,6 +149,9 @@ if __name__ == '__main__':
         root_folder='./images/', gt_json='./images/gt.json', with_color=False) 
     read_dataset( root_folder='./images/', gt_json='./images/gt.json', with_color=False)
     
-    
+    image_data = train_imgs[0]
+    # Suposant que tenim una imatge 'image_data' i volem analitzar K de 2 a 10
+    kmeans = KMeans(image_data, K=2)  # K inicial irrellevant, només per tenir les dades
+    stats = Kmean_statistics(kmeans, Kmax=10)
 
 
