@@ -6,6 +6,7 @@ from Kmeans import *
 from KNN import *
 import time
 import matplotlib.pyplot as plt
+
 def retrieval_by_colour(images,labels,query,percentatge = None):
     if type(query) == list:
         query = query
@@ -23,7 +24,6 @@ def retrieval_by_colour(images,labels,query,percentatge = None):
     if percentatge is not None:
         match.sort(key=lambda x: x[1], reverse=True)
     return [images[ind] for ind, _ in match]
-   
     
 def retrieval_by_shape(images,labels,query,neighbours_labes = None):
     match = []
@@ -55,7 +55,7 @@ def retrieval_combined(images,clabels,slabels,cquery,squery,neighbours_labes = N
         if shape_ok and color_ok:
             score = 0
             if neighbours_labes is not None:
-                score += list(neighbors_labes[i]).count(squery) / len(neighbors_labes[i])
+                score += list(neighbours_labes[i]).count(squery) / len(neighbours_labes[i])
             if percentatge is not None:
                 score += sum(percentatge[i].get(c, 0) for c in query_color) / 100
             
@@ -133,6 +133,7 @@ def Kmean_statistics(km, Kmax):
 
 if __name__ == '__main__':
 
+    print("Carregant dataset...")
     # Load all the images and GT
     train_imgs, train_class_labels, train_color_labels, test_imgs, test_class_labels, \
         test_color_labels = read_dataset(root_folder='./images/', gt_json='./images/gt.json')
@@ -145,13 +146,105 @@ if __name__ == '__main__':
     cropped_images = crop_images(imgs, upper, lower)
 
     # You can start coding your functions here
-    train_imgs_grayscale, train_class_labels, _, test_imgs_grayscale, test_class_labels, _ = read_dataset(
+
+    #Load grayscale dataset
+    train_imgs_grayscale, train_class_labels_gray, _, test_imgs_grayscale, test_class_labels_gray, _ = read_dataset(
         root_folder='./images/', gt_json='./images/gt.json', with_color=False) 
-    read_dataset( root_folder='./images/', gt_json='./images/gt.json', with_color=False)
-    
+
+    print("Dataset carregat.")
+
+    # ===== TEST 1 - KMEANS STATISTICS =====
+
     image_data = train_imgs[0]
-    # Suposant que tenim una imatge 'image_data' i volem analitzar K de 2 a 10
-    kmeans = KMeans(image_data, K=2)  # K inicial irrellevant, només per tenir les dades
-    stats = Kmean_statistics(kmeans, Kmax=10)
+    kmeans = KMeans(image_data, K=2)  
 
+    print("\n===== TEST 1 - KMean Statistics =====")
+    print("Generant gràfiques de KMeans...")
+    Kmean_statistics(kmeans, Kmax=10) 
 
+    # ===== TEST 2 - COLOR ACCURACY =====
+
+    print("\n===== TEST 2 - Get Color Accuracy =====")
+
+    predicted_color_labels = []
+    num_test_images = len(test_imgs) # Hi ha 851 imatges 
+
+    for i in range(num_test_images): 
+        kmeans = KMeans(test_imgs[i], K=11)
+        kmeans.fit()
+
+        labels = get_colors(kmeans.centroids) 
+        predicted_color_labels.append(labels)
+
+        print(f"Imatge {i+1}")
+        print(f"Predicció: {labels}")
+        print(f"Ground Truth: {test_color_labels[i]}")
+        print()
+
+    color_accuracy = Get_color_accuracy(
+        predicted_color_labels,
+        test_color_labels[:num_test_images]
+    )
+
+    print(f"Color Accuracy: {color_accuracy:.2f}%")
+
+    # ===== TEST 3 - SHAPE ACCURACY =====
+
+    print("\n===== TEST 3 - Get Shape Accuracy =====")
+    
+    knn = KNN(train_imgs_grayscale, train_class_labels)
+    k = 9
+    predicted_shapes = []
+    
+    for i in range(num_test_images):
+        pred = knn.predict(np.array([test_imgs_grayscale[i]]), k=k)[0]
+        predicted_shapes.append(pred)
+
+        print(f"Imatge {i+1}")
+        print(f"Predicció: {pred}")
+        print(f"Ground Truth: {test_class_labels[i]}")
+        print()
+
+    shape_accuracy = get_shape_accuracy(predicted_shapes, test_class_labels[:num_test_images])
+    print(f"Shape Accuracy: {shape_accuracy:.2f}%")
+
+    # ===== TEST 4 - RETRIEVAL BY COLOUR =====
+
+    print("\n===== TEST 4 - Retrieval by Colour =====")
+
+    query_color = ['Red', 'Orange', 'Brown', 'Yellow', 'Green', 'Blue', 'Purple', 'Pink', 'Black', 'Grey', 'White']
+
+    for c in query_color:
+        retrieval_results = retrieval_by_colour(test_imgs[:num_test_images], predicted_color_labels, c)
+        print(f"S'han trobat {len(retrieval_results)} imatges amb el color {c}")
+
+        if len(retrieval_results) > 0:
+            visualize_retrieval(retrieval_results, topN=10, title=f"Color query: {c}")
+
+    # ===== TEST 5 - RETRIEVAL BY SHAPE =====
+
+    print("\n===== TEST 5 - Retrieval by Shape =====")
+
+    query_shape = ['Heels', 'Flip Flops', 'Jeans', 'Shorts', 'Shirts', 'Handbags', 'Sandals', 'Dresses', 'Socks']
+
+    for s in query_shape:
+        retrieval_results = retrieval_by_shape(test_imgs[:num_test_images], predicted_shapes, s)
+        print(f"S'han trobat {len(retrieval_results)} imatges de tipus {s}")
+    
+        if len(retrieval_results) > 0:
+            visualize_retrieval(retrieval_results, topN=10, title=f"Shape query: {s}")
+
+    # ===== TEST 6 - COMBINED RETRIEVAL =====
+
+    print("\n===== TEST 6 - Combined Retrieval =====")
+
+    for c in query_color:
+        for s in query_shape:
+            combined = retrieval_combined(test_imgs[:num_test_images], predicted_color_labels, predicted_shapes, c, s)
+            print(f"S'han trobat {len(combined)} resultats: Shape={s} + Color={c}")
+            
+            if len(combined) > 0:
+                visualize_retrieval(combined, topN=10, title=f"Shape={s} + Color={c}")
+    
+    # ===== FINAL =====
+    print("\nExecució completada correctament.\n")
