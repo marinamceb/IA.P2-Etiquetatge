@@ -4,6 +4,7 @@ __authors__ = ['1747437', '1747026', '1744801']
 import numpy as np
 import utils
 from scipy.spatial.distance import cdist
+import millora1 # MILLORA 1
 
 class KMeans:
 
@@ -19,11 +20,7 @@ class KMeans:
         self._init_X(X)
         self._init_options(options)  # DICT options
 
-    #############################################################
-    ##  THIS FUNCTION CAN BE MODIFIED FROM THIS POINT, if needed
-    #############################################################
-
-    def _init_X(self, X):
+    def _init_X(self, X): 
         """Initialization of all pixels, sets X as an array of data in vector form (PxD)
             Args:
                 X (list or np.array): list(matrix) of all pixel values
@@ -33,9 +30,25 @@ class KMeans:
         X_float = np.array(X,dtype = float)
         
         if X_float.ndim == 3:
+            # Abans
+            # F, C, D = X_float.shape
+            # Fin Abans
+
+            # MILLORA 1
             F, C, D = X_float.shape
-            
-        self.X = X_float.reshape(F*C, D)
+            clothes_mask = millora1.segmenta_roba(X_float)
+            X_clothes = X_float[clothes_mask]
+            if len(X_clothes) == 0:
+                self.X = X_float.reshape(F*C, D)
+            else:
+                self.X = X_clothes.reshape(-1, D)
+        else:
+            self.X = X_float
+            # Fin MILLORA 1
+
+        # Abans  
+        # self.X = X_float.reshape(F*C, D)
+        # Fin Abans
 
     def _init_options(self, options=None):
         """
@@ -90,7 +103,6 @@ class KMeans:
             max_val = np.max(self.X, axis=0)
             self.centroids = np.linspace(min_val, max_val, K).astype(float)
 
-
     def get_labels(self):
         """
         Calculates the closest centroid of all points in X and assigns each point to the closest centroid
@@ -111,8 +123,8 @@ class KMeans:
             
             if len(pts_k) > 0:
                 new_cen[k] = np.mean(pts_k, axis= 0)
-            else:
-                new_cen[k] = self.old_centroids[k]
+            # else:
+            #     new_cen[k] = self.old_centroids[k] 
         self.centroids = new_cen
 
     def converges(self):
@@ -121,10 +133,20 @@ class KMeans:
         """
         if self.old_centroids is None:
             return False
+        # Abans
+        # dist_mov = np.linalg.norm(self.centroids - self.old_centroids)
+        # if dist_mov <= self.options['tolerance']:
+        #     return True
+        # return False
+        # Fin Abans
+
+        # Nou
+        if self.centroids.shape != self.old_centroids.shape:
+            return False
         dist_mov = np.linalg.norm(self.centroids - self.old_centroids)
-        if dist_mov <= self.options['tolerance']:
-            return True
-        return False
+        return dist_mov <= self.options['tolerance']
+        # Fin Nou
+
 
     def fit(self):
         """
@@ -132,13 +154,20 @@ class KMeans:
         than the maximum number of iterations.
         
         fit: Funció que executa l’algorisme K-Means i itera sobre els passos vists a la figura 2, que
-són:
-1. Per a cada punt de la imatge, troba quin és el centroide més proper.
-2. Calcula nous centroides utilitzant la funció get_centroids
-3. Augmenta en 1 el nombre d’iteracions
-4. Comprova si convergeix, en cas de no fer-ho torna al primer pas.
+        són:
+        1. Per a cada punt de la imatge, troba quin és el centroide més proper.
+        2. Calcula nous centroides utilitzant la funció get_centroids
+        3. Augmenta en 1 el nombre d’iteracions
+        4. Comprova si convergeix, en cas de no fer-ho torna al primer pas.
 
         """
+        # Nou 
+        # ===== Reset =====
+        self.num_iter = 0
+        self.centroids = None
+        self.old_centroids = None
+        # Fin Nou
+
         self._init_centroids()
         while not self.converges() and self.num_iter < self.options['max_iter']:
             self.get_labels()
@@ -157,23 +186,23 @@ són:
 
     def find_bestK(self, max_K):
         """
-         sets the best k analysing the results up to 'max_K' clusters
+        sets the best k analysing the results up to 'max_K' clusters
          
-         Funció que pertany a la classe KMeans i pren com a entrada un número, max_K,
-que indica la màxima K que s’analitzarà. Executa l’algorisme K-Means per a cada K
-des de 2 fins a max_K sobre les dades en les quals s’ha inicialitzat l’objecte KMeans.
-Per a cada K calcula el valor de WCD que haurà d’anar decreixent a mesura que K
-augmenta. Aleshores calcularem el percentatge de decrement de WCD per a cada K,
-de la següent manera:
-%DECk = 100
-W CDk
-W CDk−1
-(2)
-On W CDk és la WCD sobre el resultat del K-Means amb nombre de classes K. Ens
-quedarem amb la K que passi d’un decrement alt a un decrement estabilitzat. Per
-tant, en el moment que 100− %DECk+1 sigui més petit que un llindar (per exemple el
-20%) aleshores agafarem aquesta K com a K ideal i s’actualitzarà al camp K. En cas de
-no trobar-ne cap hi posarà max_K. Podeu ajustar millor aquest llindar de forma global.
+        Funció que pertany a la classe KMeans i pren com a entrada un número, max_K,
+        que indica la màxima K que s’analitzarà. Executa l’algorisme K-Means per a cada K
+        des de 2 fins a max_K sobre les dades en les quals s’ha inicialitzat l’objecte KMeans.
+        Per a cada K calcula el valor de WCD que haurà d’anar decreixent a mesura que K
+        augmenta. Aleshores calcularem el percentatge de decrement de WCD per a cada K,
+        de la següent manera:
+        %DECk = 100
+        W CDk
+        W CDk−1
+        (2)
+        On W CDk és la WCD sobre el resultat del K-Means amb nombre de classes K. Ens
+        quedarem amb la K que passi d’un decrement alt a un decrement estabilitzat. Per
+        tant, en el moment que 100− %DECk+1 sigui més petit que un llindar (per exemple el
+        20%) aleshores agafarem aquesta K com a K ideal i s’actualitzarà al camp K. En cas de
+        no trobar-ne cap hi posarà max_K. Podeu ajustar millor aquest llindar de forma global.
         """
         i = 2
         wcd_val = []
@@ -192,7 +221,6 @@ no trobar-ne cap hi posarà max_K. Podeu ajustar millor aquest llindar de forma 
         self.K = best
         return self.K
 
-
 def distance(X, C):
     """
     Calculates the distance between each pixel and each centroid
@@ -207,7 +235,6 @@ def distance(X, C):
 
     return cdist(X, C, metric = 'euclidean')
 
-
 def get_colors(centroids):
     """
     for each row of the numpy matrix 'centroids' returns the color label following the 11 basic colors as a LIST
@@ -219,7 +246,10 @@ def get_colors(centroids):
     """
     prob = utils.get_color_prob(centroids)
     colors_cen = np.argmax(prob,axis=1)
-    pi = []
+    labels = []
     for col in colors_cen:
-      pi.append(utils.colors[col])  
-    return pi
+      labels.append(utils.colors[col])  
+
+    #labels = list(set(labels)) # MILLORA 2. Elimina duplictas
+
+    return labels

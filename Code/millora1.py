@@ -8,11 +8,7 @@ from mediapipe.tasks.python import vision # Tasca de visió per computador
 from mediapipe.tasks.python import BaseOptions # Permet llegir el model que s'usarà
 import cv2   
 
-"""
-MULTI-CLASS SELFIE SEGMENTATION MODEL - MEDIAPIPE
-"""
-
-def segment_image(image):
+def segmenta_roba(image): # Si a la imatge hi ha un model, segmenta la roba amb Multi-Class Selfie Segmentation
     # ===== 1- CONFIGURAR EL IMAGESEGMENTER ===== 
     options = vision.ImageSegmenterOptions(
         base_options=BaseOptions(model_asset_path="./models/selfie_multiclass_256x256.tflite"), # Multi-Class Selfie Segmentation Model
@@ -32,5 +28,5 @@ def segment_image(image):
     segmentation_result = segmenter.segment(mp_img)
     category_mask = segmentation_result.category_mask.numpy_view() # Aplica sobre cada píxel la categoria a la que pertany (roba=4)
     clothes_mask = (category_mask == 4) # Crea una màscara booleana sobre els píxels on True=roba i False=altres
-    clothes_mask = np.squeeze(clothes_mask)
+    clothes_mask = np.squeeze(clothes_mask) # Transforma les dimensions de clothes_mask per poder aplicar la màscara a la imatge original
     return clothes_mask

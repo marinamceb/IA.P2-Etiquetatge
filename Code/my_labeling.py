@@ -1,7 +1,7 @@
 __group__ = '85'
 __authors__ = ['1747437', '1747026', '1744801']
 
-from utils_data import read_dataset, read_extended_dataset, crop_images, visualize_retrieval
+from utils_data import read_dataset, read_extended_dataset, crop_images, visualize_retrieval, visualize_k_means
 from Kmeans import *
 from KNN import *
 import time
@@ -19,7 +19,7 @@ def retrieval_by_colour(images,labels,query,percentatge = None):
             ding = 0
             
             if percentatge is not None:
-                ding = sum(percentatges[i].get(color,0) for color in query)
+                ding = sum(percentatge[i].get(color,0) for color in query)
             match.append((i,ding))
     if percentatge is not None:
         match.sort(key=lambda x: x[1], reverse=True)
@@ -180,6 +180,8 @@ if __name__ == '__main__':
         print(f"Imatge {i+1}")
         print(f"Predicció: {labels}")
         print(f"Ground Truth: {test_color_labels[i]}")
+        # if Get_color_accuracy([labels], [test_color_labels[i]]) < 0.8:
+        #     visualize_k_means(kmeans, (test_imgs[i].shape))
         # if labels != test_color_labels[i]:
             # visualize_retrieval([test_imgs[i]], 1, [f"Predict:{labels[:len(test_color_labels[i])]}\nTruth: {test_color_labels[i]}"])
         print()
@@ -216,7 +218,7 @@ if __name__ == '__main__':
     # ===== TEST 4 - RETRIEVAL BY COLOUR =====
 
     print("\n===== TEST 4 - Retrieval by Colour =====")
-
+    
     query_color = ['Red', 'Orange', 'Brown', 'Yellow', 'Green', 'Blue', 'Purple', 'Pink', 'Black', 'Grey', 'White']
 
     for c in query_color:
