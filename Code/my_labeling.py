@@ -1,7 +1,7 @@
 __group__ = '85'
 __authors__ = ['1747437', '1747026', '1744801']
 
-from utils_data import read_dataset, read_extended_dataset, crop_images, visualize_retrieval
+from utils_data import *
 from Kmeans import *
 from KNN import *
 import time
@@ -97,9 +97,9 @@ def Kmean_statistics(km, Kmax):
         km.K = k
         km.num_iter = 0  
         
-        start_time = time.time()
+        start_time = time.perf_counter()
         km.fit()
-        end_time = time.time()
+        end_time = time.perf_counter()
         
         wcd_values.append(km.withinClassDistance())
         iterations.append(km.num_iter)
@@ -157,39 +157,49 @@ if __name__ == '__main__':
 
     # ===== TEST 1 - KMEANS STATISTICS =====
 
-    image_data = train_imgs[0]
-    kmeans = KMeans(image_data, K=2)  
+    # image_data = train_imgs[0]
+    # kmeans = KMeans(image_data, K=2)  
 
-    print("\n===== TEST 1 - KMean Statistics =====")
-    print("Generant gràfiques de KMeans...")
-    Kmean_statistics(kmeans, Kmax=10) 
+    # print("\n===== TEST 1 - KMean Statistics =====")
+    # print("Generant gràfiques de KMeans...")
+    # Kmean_statistics(kmeans, Kmax=10) 
 
     # ===== TEST 2 - COLOR ACCURACY =====
 
     print("\n===== TEST 2 - Get Color Accuracy =====")
 
     predicted_color_labels = []
+    d = {}
 
+    d['km_init'] = 'random'
+    # vals = []
+    # for t in range(0,50+1,5):
+    #     predicted_color_labels = []
+    #     d['tolerance'] = t
+    start_time = time.perf_counter()
+    K=11
     for i in range(num_test_images): 
-        kmeans = KMeans(test_imgs[i], K=11)
+        kmeans = KMeans(test_imgs[i], K, d)
+        kmeans.find_bestK(K)
         kmeans.fit()
-
         labels = get_colors(kmeans.centroids)#[:len(test_color_labels[i])]
         predicted_color_labels.append(labels)
-
         print(f"Imatge {i+1}")
         print(f"Predicció: {labels}")
         print(f"Ground Truth: {test_color_labels[i]}")
-        # if labels != test_color_labels[i]:
-            # visualize_retrieval([test_imgs[i]], 1, [f"Predict:{labels[:len(test_color_labels[i])]}\nTruth: {test_color_labels[i]}"])
+        print(f"Accuracy: {Get_color_accuracy([labels], [test_color_labels[i]])}")
+        # if Get_color_accuracy([labels], [test_color_labels[i]]) < 80:
+            # visualize_k_means(kmeans, test_imgs[i].shape)
         print()
-
-    color_accuracy = Get_color_accuracy(
-        predicted_color_labels,
-        test_color_labels[:num_test_images]
-    )
-
-    print(f"Color Accuracy: {color_accuracy:.2f}%")
+    color_accuracy = Get_color_accuracy(predicted_color_labels, test_color_labels[:num_test_images])
+    end_time = time.perf_counter()
+    print(f"Color Accuracy: {color_accuracy:.2f}%\t Total time: {end_time-start_time}")
+    #     vals.append(color_accuracy)
+    # plt.plot(range(0,50+1,5), vals)
+    # plt.title('Accuracy by tolerance', fontsize=12, fontweight='bold')
+    # plt.xlabel('Tolerance', fontsize=10)
+    # plt.ylabel('Accuracy', fontsize=10)
+    # plt.show()
 
     # ===== TEST 3 - SHAPE ACCURACY =====
 

@@ -51,6 +51,8 @@ class KMeans:
             options['verbose'] = False
         if 'tolerance' not in options:
             options['tolerance'] = 0
+        if 'llindar' not in options:
+            options['llindar'] = 20
         if 'max_iter' not in options:
             options['max_iter'] = np.inf
         if 'fitting' not in options:
@@ -175,22 +177,27 @@ tant, en el moment que 100− %DECk+1 sigui més petit que un llindar (per exemp
 20%) aleshores agafarem aquesta K com a K ideal i s’actualitzarà al camp K. En cas de
 no trobar-ne cap hi posarà max_K. Podeu ajustar millor aquest llindar de forma global.
         """
-        i = 2
-        wcd_val = []
-        for k in range(1, max_K + 1):
+        prevTolerance = self.options['tolerance']
+        if self.options['tolerance'] < 10:
+            self.options['tolerance'] = 10
+        best = max_K
+        self.K = 1
+        self.num_iter = 0
+        self.fit()
+        prevWCD = self.withinClassDistance()
+        for k in range(2, max_K + 1):
             self.K = k
             self.num_iter = 0
             self.fit()
-            wcd_val.append(self.withinClassDistance())
-        llindar = 20
-        best = max_K
-        for i in range(1,len(wcd_val)):
-            dec = 100 * (wcd_val[i] / wcd_val[i-1])
-            if (100 - dec) < llindar:
-                best = i
+            WCD = self.withinClassDistance()
+            dec = 100 * (WCD / prevWCD)
+            if (100 - dec) < self.options['llindar']:
+                best = k-1
                 break
+            prevWCD = WCD
         self.K = best
-        return self.K
+        self.options['tolerance'] = prevTolerance
+        return best
 
 
 def distance(X, C):
