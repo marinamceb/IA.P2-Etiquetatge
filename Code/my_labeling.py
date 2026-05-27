@@ -153,6 +153,8 @@ if __name__ == '__main__':
 
     print("Dataset carregat.")
 
+    num_test_images = len(test_imgs) # Hi ha 851 imatges 
+
     # ===== TEST 1 - KMEANS STATISTICS =====
 
     image_data = train_imgs[0]
@@ -167,18 +169,19 @@ if __name__ == '__main__':
     print("\n===== TEST 2 - Get Color Accuracy =====")
 
     predicted_color_labels = []
-    num_test_images = len(test_imgs) # Hi ha 851 imatges 
 
     for i in range(num_test_images): 
         kmeans = KMeans(test_imgs[i], K=11)
         kmeans.fit()
 
-        labels = get_colors(kmeans.centroids) 
+        labels = get_colors(kmeans.centroids)#[:len(test_color_labels[i])]
         predicted_color_labels.append(labels)
 
         print(f"Imatge {i+1}")
         print(f"Predicció: {labels}")
         print(f"Ground Truth: {test_color_labels[i]}")
+        # if labels != test_color_labels[i]:
+            # visualize_retrieval([test_imgs[i]], 1, [f"Predict:{labels[:len(test_color_labels[i])]}\nTruth: {test_color_labels[i]}"])
         print()
 
     color_accuracy = Get_color_accuracy(
@@ -203,6 +206,8 @@ if __name__ == '__main__':
         print(f"Imatge {i+1}")
         print(f"Predicció: {pred}")
         print(f"Ground Truth: {test_class_labels[i]}")
+        if pred != test_class_labels[i]:
+            visualize_retrieval([test_imgs[i]], 1, [f"Predict:{pred} \t Truth: {test_class_labels[i]}"])
         print()
 
     shape_accuracy = get_shape_accuracy(predicted_shapes, test_class_labels[:num_test_images])
