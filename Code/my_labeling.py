@@ -188,6 +188,7 @@ if __name__ == '__main__':
         print(f"Predicció: {labels}")
         print(f"Ground Truth: {test_color_labels[i]}")
         print(f"Accuracy: {Get_color_accuracy([labels], [test_color_labels[i]])}")
+        # if kmeans.K >= 7:
         # if Get_color_accuracy([labels], [test_color_labels[i]]) < 80:
             # visualize_k_means(kmeans, test_imgs[i].shape)
         print()

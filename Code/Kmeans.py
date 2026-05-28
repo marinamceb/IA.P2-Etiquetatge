@@ -83,6 +83,8 @@ class KMeans:
                     un_po.append(punt)
                 if len(un_po) == K: #quan els tenim tots finitto
                     break
+            while len(un_po) < K:
+                un_po.append(np.zeros((3)))
             self.centroids = np.array(un_po, dtype = float)
         if method == 'random':
             indices = np.random.choice(N,K, replace = False)
@@ -124,7 +126,7 @@ class KMeans:
         if self.old_centroids is None:
             return False
         dist_mov = np.linalg.norm(self.centroids - self.old_centroids)
-        if dist_mov <= self.options['tolerance']:
+        if dist_mov <= self.options['tolerance'] and self.num_iter != 0:
             return True
         return False
 
