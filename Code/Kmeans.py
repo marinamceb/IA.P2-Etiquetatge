@@ -149,6 +149,14 @@ són:
             self.get_centroids()
             self.num_iter += 1
 
+    def fitting(self):
+        if self.options['fitting'] == 'WCD':
+            return self.withinClassDistance()
+        if self.options['fitting'] == 'ICD':
+            return self.invInterClassDistance()
+        if self.options['fitting'] == 'FISHER':
+            return self.fisherDiscriminant()
+
     def withinClassDistance(self):
         """
          returns the within class distance of the current clustering
@@ -156,8 +164,26 @@ són:
         centr = self.centroids[self.labels]
         dist = self.X - centr
         quadr = np.sum(dist**2,axis=1)
-        self.options['WCD'] = np.mean(quadr)
-        return self.options['WCD']
+        return np.mean(quadr)
+
+    def invInterClassDistance(self):
+        """
+        returns the inter class distance of the current clustering
+        """
+        distances = []
+        for i in range(len(self.centroids)):
+            for j in range(i + 1, len(self.centroids)):
+                diff = self.centroids[i] - self.centroids[j]
+                dist = np.sum(diff ** 2)
+                distances.append(dist)
+
+        return 1/np.mean(distances)
+
+    def fisherDiscriminant(self):
+        """
+        returns the fisher discriminant of the current clustering
+        """
+        return (1/self.invInterClassDistance()) / self.withinClassDistance()
 
     def find_bestK(self, max_K):
         """
@@ -186,17 +212,17 @@ no trobar-ne cap hi posarà max_K. Podeu ajustar millor aquest llindar de forma 
         self.K = 1
         self.num_iter = 0
         self.fit()
-        prevWCD = self.withinClassDistance()
+        prevfitting = self.fitting()
         for k in range(2, max_K + 1):
             self.K = k
             self.num_iter = 0
             self.fit()
-            WCD = self.withinClassDistance()
-            dec = 100 * (WCD / prevWCD)
+            fitting = self.fitting()
+            dec = 100 * (fitting / prevfitting)
             if (100 - dec) < self.options['llindar']:
                 best = k-1
                 break
-            prevWCD = WCD
+            prevfitting = fitting
         self.K = best
         self.options['tolerance'] = prevTolerance
         return best

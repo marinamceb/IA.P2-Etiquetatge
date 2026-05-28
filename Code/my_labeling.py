@@ -89,7 +89,7 @@ def Get_color_accuracy(predicted_labels, gt_labels):
 def Kmean_statistics(km, Kmax):
     ks = list(range(2, Kmax + 1))
     
-    wcd_values = []
+    fitting_values = []
     iterations = []
     execution_times = []
     
@@ -101,17 +101,17 @@ def Kmean_statistics(km, Kmax):
         km.fit()
         end_time = time.perf_counter()
         
-        wcd_values.append(km.withinClassDistance())
+        fitting_values.append(km.fitting())
         iterations.append(km.num_iter)
         execution_times.append(end_time - start_time)
         
     plt.figure(figsize=(18, 5))
     
     plt.subplot(1, 3, 1)
-    plt.plot(ks, wcd_values, marker='o', linestyle='-', color='royalblue', linewidth=2)
-    plt.title('Within Class Distance (WCD) vs K', fontsize=12, fontweight='bold')
+    plt.plot(ks, fitting_values, marker='o', linestyle='-', color='royalblue', linewidth=2)
+    plt.title(f'Fitting ({km.options['fitting']}) vs K', fontsize=12, fontweight='bold')
     plt.xlabel('Número de Clusters (K)', fontsize=10)
-    plt.ylabel('WCD', fontsize=10)
+    plt.ylabel(f'{km.options['fitting']}', fontsize=10)
     plt.grid(True, linestyle='--', alpha=0.7)
     
     plt.subplot(1, 3, 2)
@@ -154,30 +154,38 @@ if __name__ == '__main__':
     print("Dataset carregat.")
 
     num_test_images = len(test_imgs) # Hi ha 851 imatges 
+    d = {}
+    K=11
 
     # ===== TEST 1 - KMEANS STATISTICS =====
+    d['km_init'] = 'random'
+    d['fitting'] = 'WCD'
+    d['llindar'] = 0
 
-    # image_data = train_imgs[0]
-    # kmeans = KMeans(image_data, K=2)  
+    image_data = train_imgs[0]
+    kmeans = KMeans(image_data, K,d)  
 
-    # print("\n===== TEST 1 - KMean Statistics =====")
-    # print("Generant gràfiques de KMeans...")
-    # Kmean_statistics(kmeans, Kmax=10) 
+    print("\n===== TEST 1 - KMean Statistics =====")
+    print("Generant gràfiques de KMeans...")
+    Kmean_statistics(kmeans, Kmax=10) 
 
     # ===== TEST 2 - COLOR ACCURACY =====
 
     print("\n===== TEST 2 - Get Color Accuracy =====")
 
     predicted_color_labels = []
-    d = {}
 
     d['km_init'] = 'random'
+    d['fitting'] = 'ICD'
+    # d['llindar'] = 5
+    # d['tolerance'] = 0
+
     # vals = []
     # for t in range(0,50+1,5):
     #     predicted_color_labels = []
     #     d['tolerance'] = t
+
     start_time = time.perf_counter()
-    K=11
     for i in range(num_test_images): 
         kmeans = KMeans(test_imgs[i], K, d)
         kmeans.find_bestK(K)
@@ -189,16 +197,17 @@ if __name__ == '__main__':
         print(f"Ground Truth: {test_color_labels[i]}")
         print(f"Accuracy: {Get_color_accuracy([labels], [test_color_labels[i]])}")
         # if kmeans.K >= 7:
-        # if Get_color_accuracy([labels], [test_color_labels[i]]) < 80:
+        # if Get_color_accuracy([labels], [test_color_labels[i]]) < 101:
             # visualize_k_means(kmeans, test_imgs[i].shape)
         print()
     color_accuracy = Get_color_accuracy(predicted_color_labels, test_color_labels[:num_test_images])
     end_time = time.perf_counter()
     print(f"Color Accuracy: {color_accuracy:.2f}%\t Total time: {end_time-start_time}")
+
     #     vals.append(color_accuracy)
     # plt.plot(range(0,50+1,5), vals)
-    # plt.title('Accuracy by tolerance', fontsize=12, fontweight='bold')
-    # plt.xlabel('Tolerance', fontsize=10)
+    # plt.title('Accuracy by llindar', fontsize=12, fontweight='bold')
+    # plt.xlabel('Llindar', fontsize=10)
     # plt.ylabel('Accuracy', fontsize=10)
     # plt.show()
 
