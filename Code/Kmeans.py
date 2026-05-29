@@ -17,8 +17,8 @@ class KMeans:
             """
         self.num_iter = 0
         self.K = K
-        self._init_X(X)
         self._init_options(options)  # DICT options
+        self._init_X(X)
 
     def _init_X(self, X): 
         """Initialization of all pixels, sets X as an array of data in vector form (PxD)
@@ -30,25 +30,20 @@ class KMeans:
         X_float = np.array(X,dtype = float)
         
         if X_float.ndim == 3:
-            # Abans
-            # F, C, D = X_float.shape
-            # Fin Abans
 
-            # MILLORA 1
-            F, C, D = X_float.shape
-            clothes_mask = millora1.segmenta_roba(X_float)
-            X_clothes = X_float[clothes_mask]
-            if len(X_clothes) == 0:
+            if not self.options['segment']:
+                F, C, D = X_float.shape
                 self.X = X_float.reshape(F*C, D)
             else:
-                self.X = X_clothes.reshape(-1, D)
-        else:
-            self.X = X_float
-            # Fin MILLORA 1
-
-        # Abans  
-        # self.X = X_float.reshape(F*C, D)
-        # Fin Abans
+                # MILLORA 1
+                F, C, D = X_float.shape
+                clothes_mask = millora1.segmenta_roba(X_float)
+                X_clothes = X_float[clothes_mask]
+                if len(X_clothes) == 0:
+                    self.X = X_float.reshape(F*C, D)
+                else:
+                    self.X = X_clothes.reshape(-1, D)
+                # Fin MILLORA 1
 
     def _init_options(self, options=None):
         """
@@ -68,6 +63,8 @@ class KMeans:
             options['max_iter'] = np.inf
         if 'fitting' not in options:
             options['fitting'] = 'WCD'  # within class distance.
+        if 'segment' not in options:
+            options['segment'] = False  # within class distance.
             
 
         # If your methods need any other parameter you can add it to the options dictionary

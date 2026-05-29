@@ -169,9 +169,11 @@ if __name__ == '__main__':
     print("\n===== TEST 2 - Get Color Accuracy =====")
 
     predicted_color_labels = []
+    d = {}
+    d['segment'] = True
 
     for i in range(num_test_images): 
-        kmeans = KMeans(test_imgs[i], K=11)
+        kmeans = KMeans(test_imgs[i], K=11, options=d)
         kmeans.fit()
 
         labels = get_colors(kmeans.centroids)#[:len(test_color_labels[i])]
@@ -182,8 +184,6 @@ if __name__ == '__main__':
         print(f"Ground Truth: {test_color_labels[i]}")
         # if Get_color_accuracy([labels], [test_color_labels[i]]) < 0.8:
         #     visualize_k_means(kmeans, (test_imgs[i].shape))
-        # if labels != test_color_labels[i]:
-            # visualize_retrieval([test_imgs[i]], 1, [f"Predict:{labels[:len(test_color_labels[i])]}\nTruth: {test_color_labels[i]}"])
         print()
 
     color_accuracy = Get_color_accuracy(
