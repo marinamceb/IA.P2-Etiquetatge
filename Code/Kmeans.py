@@ -52,9 +52,11 @@ class KMeans:
         if 'tolerance' not in options:
             options['tolerance'] = 0
         if 'llindar' not in options:
-            options['llindar'] = 10
+            options['llindar'] = 15
         if 'max_iter' not in options:
             options['max_iter'] = np.inf
+        if 'uniquecol' not in options:
+            options['uniquecol'] = False
         if 'fitting' not in options:
             options['fitting'] = 'WCD'  # within class distance.
             
@@ -119,8 +121,10 @@ class KMeans:
         D = self.X.shape[1]
         new_cen = np.zeros((K,D))
         for k in range(K):
-            # pts_k = self.X[self.labels == k]
-            pts_k = np.unique(self.X[self.labels == k],axis=0)
+            if not self.options['uniquecol']:
+                pts_k = self.X[self.labels == k]
+            else:
+                pts_k = np.unique(self.X[self.labels == k],axis=0)
             
             if len(pts_k) > 0:
                 new_cen[k] = np.mean(pts_k, axis= 0)

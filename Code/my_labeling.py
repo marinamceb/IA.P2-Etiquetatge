@@ -109,9 +109,9 @@ def Kmean_statistics(km, Kmax):
     
     plt.subplot(1, 3, 1)
     plt.plot(ks, fitting_values, marker='o', linestyle='-', color='royalblue', linewidth=2)
-    plt.title(f'Fitting ({km.options['fitting']}) vs K', fontsize=12, fontweight='bold')
+    plt.title(f'Fitting ({km.options["fitting"]}) vs K', fontsize=12, fontweight='bold')
     plt.xlabel('Número de Clusters (K)', fontsize=10)
-    plt.ylabel(f'{km.options['fitting']}', fontsize=10)
+    plt.ylabel(f'{km.options["fitting"]}', fontsize=10)
     plt.grid(True, linestyle='--', alpha=0.7)
     
     plt.subplot(1, 3, 2)
@@ -158,8 +158,10 @@ if __name__ == '__main__':
     K=11
 
     # ===== TEST 1 - KMEANS STATISTICS =====
-    d['km_init'] = 'firstunics'
     d['fitting'] = 'WCD'
+    d['km_init'] = 'random'
+    # d['llindar'] = 20
+    # d['uniquecol'] = True
 
     image_data = train_imgs[0]
     kmeans = KMeans(image_data, K,d)  
@@ -176,8 +178,8 @@ if __name__ == '__main__':
 
     # vals = []
     # for t in range(0,50+1,5):
-        # predicted_color_labels = []
-        # d['llindar'] = t
+    #     predicted_color_labels = []
+    #     d['llindar'] = t
 
     start_time = time.perf_counter()
     for i in range(num_test_images): 
@@ -186,10 +188,10 @@ if __name__ == '__main__':
         kmeans.fit()
         labels = get_colors(kmeans.centroids)#[:len(test_color_labels[i])]
         predicted_color_labels.append(labels)
-        print(f"Imatge {i+1}")
-        print(f"Predicció: {labels}")
-        print(f"Ground Truth: {test_color_labels[i]}")
-        print(f"Accuracy: {Get_color_accuracy([labels], [test_color_labels[i]])}")
+        # print(f"Imatge {i+1}")
+        # print(f"Predicció: {labels}")
+        # print(f"Ground Truth: {test_color_labels[i]}")
+        # print(f"Accuracy: {Get_color_accuracy([labels], [test_color_labels[i]])}")
         # # if kmeans.K >= 7:
         # if Get_color_accuracy([labels], [test_color_labels[i]]) < 101:
             # visualize_k_means(kmeans, test_imgs[i].shape)
@@ -198,7 +200,7 @@ if __name__ == '__main__':
     end_time = time.perf_counter()
     print(f"Color Accuracy: {color_accuracy:.2f}%\t Total time: {round(end_time-start_time,2)}")
 
-        # vals.append(color_accuracy)
+    #     vals.append(color_accuracy)
     # plt.plot(range(0,50+1,5), vals)
     # # plt.title('Accuracy by llindar', fontsize=12, fontweight='bold')
     # # plt.xlabel('Llindar', fontsize=10)
