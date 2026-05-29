@@ -52,7 +52,7 @@ class KMeans:
         if 'tolerance' not in options:
             options['tolerance'] = 0
         if 'llindar' not in options:
-            options['llindar'] = 20
+            options['llindar'] = 10
         if 'max_iter' not in options:
             options['max_iter'] = np.inf
         if 'fitting' not in options:
@@ -79,8 +79,16 @@ class KMeans:
         if method == 'first':
             un_po = []
             for punt in self.X:
-                if not any(np.array_equal(punt,up) for up in un_po): #no esta a la array el punt l'afegeix
-                    un_po.append(punt)
+                un_po.append(punt)
+                if len(un_po) == K: #quan els tenim tots finitto
+                    break
+            while len(un_po) < K:
+                un_po.append(np.zeros((3)))
+            self.centroids = np.array(un_po, dtype = float)
+        if method == 'firstunics':
+            un_po = []
+            for punt in np.unique(self.X,axis=0):
+                un_po.append(punt)
                 if len(un_po) == K: #quan els tenim tots finitto
                     break
             while len(un_po) < K:
@@ -111,7 +119,8 @@ class KMeans:
         D = self.X.shape[1]
         new_cen = np.zeros((K,D))
         for k in range(K):
-            pts_k = self.X[self.labels == k]
+            # pts_k = self.X[self.labels == k]
+            pts_k = np.unique(self.X[self.labels == k],axis=0)
             
             if len(pts_k) > 0:
                 new_cen[k] = np.mean(pts_k, axis= 0)

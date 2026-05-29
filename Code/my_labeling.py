@@ -19,7 +19,7 @@ def retrieval_by_colour(images,labels,query,percentatge = None):
             ding = 0
             
             if percentatge is not None:
-                ding = sum(percentatges[i].get(color,0) for color in query)
+                ding = sum(percentatge[i].get(color,0) for color in query)
             match.append((i,ding))
     if percentatge is not None:
         match.sort(key=lambda x: x[1], reverse=True)
@@ -158,9 +158,8 @@ if __name__ == '__main__':
     K=11
 
     # ===== TEST 1 - KMEANS STATISTICS =====
-    d['km_init'] = 'random'
+    d['km_init'] = 'firstunics'
     d['fitting'] = 'WCD'
-    d['llindar'] = 0
 
     image_data = train_imgs[0]
     kmeans = KMeans(image_data, K,d)  
@@ -175,15 +174,10 @@ if __name__ == '__main__':
 
     predicted_color_labels = []
 
-    d['km_init'] = 'random'
-    d['fitting'] = 'ICD'
-    # d['llindar'] = 5
-    # d['tolerance'] = 0
-
     # vals = []
     # for t in range(0,50+1,5):
-    #     predicted_color_labels = []
-    #     d['tolerance'] = t
+        # predicted_color_labels = []
+        # d['llindar'] = t
 
     start_time = time.perf_counter()
     for i in range(num_test_images): 
@@ -196,18 +190,18 @@ if __name__ == '__main__':
         print(f"Predicció: {labels}")
         print(f"Ground Truth: {test_color_labels[i]}")
         print(f"Accuracy: {Get_color_accuracy([labels], [test_color_labels[i]])}")
-        # if kmeans.K >= 7:
+        # # if kmeans.K >= 7:
         # if Get_color_accuracy([labels], [test_color_labels[i]]) < 101:
             # visualize_k_means(kmeans, test_imgs[i].shape)
-        print()
+        # print()
     color_accuracy = Get_color_accuracy(predicted_color_labels, test_color_labels[:num_test_images])
     end_time = time.perf_counter()
-    print(f"Color Accuracy: {color_accuracy:.2f}%\t Total time: {end_time-start_time}")
+    print(f"Color Accuracy: {color_accuracy:.2f}%\t Total time: {round(end_time-start_time,2)}")
 
-    #     vals.append(color_accuracy)
+        # vals.append(color_accuracy)
     # plt.plot(range(0,50+1,5), vals)
-    # plt.title('Accuracy by llindar', fontsize=12, fontweight='bold')
-    # plt.xlabel('Llindar', fontsize=10)
+    # # plt.title('Accuracy by llindar', fontsize=12, fontweight='bold')
+    # # plt.xlabel('Llindar', fontsize=10)
     # plt.ylabel('Accuracy', fontsize=10)
     # plt.show()
 
